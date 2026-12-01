@@ -1,7 +1,7 @@
 # A checkpoint representing the robot's outcome in regards to a goal checkpoint
 
 # Constants representing the outcome
-uint8 GOAL_REACHED = 0
+uint8 OUTCOME_REACHED = 0
 uint8 OUTCOME_OBSTACLE = 1
 uint8 OUTCOME_CANCELLED = 2
 uint8 OUTCOME_TIMED_OUT = 3
