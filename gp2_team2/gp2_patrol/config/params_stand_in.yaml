@@ -1,13 +1,13 @@
 /**:
-  ros_parameters:
+  ros__parameters:
     checkpoint_ids     : [1, 2, 3, 4]
     kind               : [0, 0, 1, 1]
     x                  : [2.0, 2.0, 0.0, 0.0]
     y                  : [0.0, 2.0, 2.0, 4.0]
-    heading            : [0.0, 1.5708, 3.1416, 1,5708]
-    doorway_distance_m : [0, 0, 1.55, 1.55]
+    heading            : [0.0, 1.5708, 3.1416, 1.5708]
+    doorway_distance_m : [0.0, 0.0, 1.55, 1.55]
 controller_node:
-  ros_parameters:
+  ros__parameters:
     kp_linear            : 0.8
     kp_angular           : 1.5
     max_linear_mps       : 0.5
@@ -19,6 +19,6 @@ controller_node:
     cone_half_angle_deg  : 10
     straight_ahead_index : 0
 mission_node:
-  ros_parameters:
+  ros__parameters:
     door_tolerance_m     : 0.4
     blocked_range_m      : 1.0
