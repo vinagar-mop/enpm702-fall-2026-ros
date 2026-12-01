@@ -25,12 +25,12 @@ class StandInRobotNode : public rclcpp::Node {
          * as requested.
          */
         StandInRobotNode() 
-        : rclcpp::Node("stand_in_robot_node"), 
+        : rclcpp::Node{"stand_in_robot_node"}, 
           odometry_publisher_{create_publisher<nav_msgs::msg::Odometry>("odometry/filtered", 10)},
-          odometry_timer_{create_wall_timer(std::chrono::milliseconds(50), std::bind(&StandInRobotNode::publish_odometry, this))},
+          odometry_timer_{create_wall_timer(std::chrono::milliseconds{50}, std::bind(&StandInRobotNode::publish_odometry, this))},
           scan_publisher_{create_publisher<sensor_msgs::msg::LaserScan>("scan", 10)},
-          scan_timer_{create_wall_timer(std::chrono::milliseconds(200), std::bind(&StandInRobotNode::publish_scan, this))},
-          cmd_vel_subscriber_{create_subscription<geometry_msgs::msg::Twist>("cmd_vel", 10, std::bind(&StandInRobotNode::update_position, this, std::placeholders::_1))}
+          scan_timer_{create_wall_timer(std::chrono::milliseconds{200}, std::bind(&StandInRobotNode::publish_scan, this))},
+          cmd_vel_subscriber_{create_subscription<geometry_msgs::msg::Twist>("cmd_vel", 10, std::bind(&StandInRobotNode::update_velocity, this, std::placeholders::_1))}
         {}
 
     private:
@@ -49,7 +49,7 @@ class StandInRobotNode : public rclcpp::Node {
          * 
          * @param msg The received velocity command.
          */
-        void update_position(const geometry_msgs::msg::Twist &msg);
+        void update_velocity(const geometry_msgs::msg::Twist &msg);
         rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odometry_publisher_; // Publisher to odometry/filtered topic
         rclcpp::TimerBase::SharedPtr odometry_timer_; // Timer used to publish new odometry every 50 ms
         rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_publisher_; // Publisher to scan topic
@@ -60,6 +60,8 @@ class StandInRobotNode : public rclcpp::Node {
         double heading_{0.0};               // robot yaw in radians
         bool near_checkpoint_{false};       // true if robot is within distance of checkpoint, false otherwise
         rclcpp::Time last_vel_time_{now()}; // time of last velocity callback, in seconds
+        double linear_vel_{0.0};            // linear velocity of robot in m/s
+        double angular_vel_{0.0};           // angular velocity of robot in rad/s
 };
 
 } // namespace gp1_patrol
