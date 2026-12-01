@@ -29,7 +29,7 @@ void PatrolLogNode::log() {
     // Simulate the slow logging for R5 (1.5 seconds)
     std::this_thread::sleep_for(std::chrono::milliseconds{1500});
 
-    RCLCPP_INFO_STREAM(get_logger(), "patrol log: clear  " << clear_count_ << ", blocked " << blocked_count_ << ", door open " << door_open_count_ << ", door closed " << door_closed_count_);
+    RCLCPP_INFO_STREAM(get_logger(), "patrol log: clear " << clear_count_ << ", blocked " << blocked_count_ << ", door open " << door_open_count_ << ", door closed " << door_closed_count_);
 }
 
 } // namespace gp2_patrol
