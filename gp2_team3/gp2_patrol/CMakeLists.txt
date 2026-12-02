@@ -28,14 +28,12 @@ find_package(gp2_interfaces REQUIRED)
 
 include_directories(include)
 
-# TODO (R3): needs patrol_status_main.cpp and patrol_status_node.cpp.
-# add_executable(patrol_status_exe src/patrol_status_main.cpp
-#   src/patrol_status_node.cpp)
-# ament_target_dependencies(patrol_status_exe rclcpp gp2_interfaces)
+add_executable(patrol_status_exe src/patrol_status_main.cpp
+  src/patrol_status_node.cpp)
+ament_target_dependencies(patrol_status_exe rclcpp gp2_interfaces)
 
-# TODO (R3): needs operator_main.cpp and operator_node.cpp.
-# add_executable(operator_exe src/operator_main.cpp src/operator_node.cpp)
-# ament_target_dependencies(operator_exe rclcpp gp2_interfaces)
+add_executable(operator_exe src/operator_main.cpp src/operator_node.cpp)
+ament_target_dependencies(operator_exe rclcpp gp2_interfaces)
 
 # TODO (R4): needs controller_main.cpp and controller_node.cpp.
 add_executable(controller_exe src/controller_main.cpp src/controller_node.cpp)
@@ -59,6 +57,10 @@ install(TARGETS
   controller_exe
   DESTINATION lib/${PROJECT_NAME}
 )
+
+# TODO DELETE when above lines are uncommented
+install(TARGETS patrol_status_exe operator_exe
+  DESTINATION lib/${PROJECT_NAME})
 
 # R2: your YAML files go in config/. R9: your launch file goes in launch/.
 install(DIRECTORY launch config
