@@ -1,0 +1,72 @@
+/**
+ * @file mission_node.hpp
+ * @author Vinay Agarwal (vinagar1@umd.edu)
+ * @brief   The mission node would publish goals on 1 and 2 when the goal is needed
+ * @version 0.1
+ * @date 2026-11-18
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
+#pragma once
+
+#include <rclcpp/rclcpp.hpp>
+
+#include <sensor_msgs/msg/laser_scan.hpp>
+#include <gp2_interfaces/msg/checkpoint_goal.hpp>
+#include <gp2_interfaces/msg/checkpoint_result.hpp>
+#include <gp2_interfaces/msg/patrol_status.hpp>
+#include <gp2_interfaces/msg/inspection_report.hpp>
+#include <std_msgs/msg/empty.hpp>
+
+
+/**
+ * @brief Mission class reports any and every message that arrives. This class also keeps the last scan.
+ * 
+ */
+
+ namespace gp2_patrol {
+
+// The reference solution uses 1.55 m as the doorway_distance_m of both doors, 
+// 0.4 m as door_tolerance_m, and 
+// 1.0 m as blocked_range_m.
+
+class MissionNode : public rclcpp::Node {
+    public:
+    /**
+     * @brief constructor for the mission set all and every node to there default value
+     * 
+     */
+        MissionNode()
+            : rclcpp::Node{"mission_node"},
+            subscriber_scan_{this->create_subscription<sensor_msgs::msg::LaserScan>("scan", 10, std::bind(&MissionNode::subscriber_scan_callback, this, std::placeholders::_1))},
+            subscriber_patrol_status_{this->create_subscription<gp2_interfaces::msg::PatrolStatus>("patrol_status", 10, std::bind(&MissionNode::subscriber_patrol_status_callback, this, std::placeholders::_1))},
+            subscriber_checkoutpoint_result_{this->create_subscription<gp2_interfaces::msg::CheckpointResult>("checkpoint_result", 10, std::bind(&MissionNode::subscriber_checkoutpoint_result_callback, this, std::placeholders::_1))},
+            publisher_inspect_{this->create_publisher<gp2_interfaces::msg::InspectionReport>("inspection_report", 10)},
+            publisher_checkpoint_goal_{this->create_publisher<gp2_interfaces::msg::CheckpointGoal>("checkpoint_goal",10)},
+            publisher_cancel_{this->create_publisher<std_msgs::msg::Empty>("cancel_goal",10)}
+            {            
+                this->declare_parameter<double>("max_speed", 0.5);  
+                max_speed_ = this->get_parameter("max_speed").as_double();
+            }
+
+    private:
+        rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr subscriber_scan_;
+        rclcpp::Subscription<gp2_interfaces::msg::PatrolStatus>::SharedPtr subscriber_patrol_status_;
+        rclcpp::Subscription<gp2_interfaces::msg::CheckpointResult>::SharedPtr subscriber_checkoutpoint_result_;
+        
+        rclcpp::Publisher<gp2_interfaces::msg::InspectionReport>::SharedPtr publisher_inspect_;
+        rclcpp::Publisher<gp2_interfaces::msg::CheckpointGoal>::SharedPtr publisher_checkpoint_goal_;
+        rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_cancel_;
+        
+        void subscriber_scan_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg);
+        void subscriber_patrol_status_callback(const gp2_interfaces::msg::PatrolStatus::SharedPtr msg);
+        void subscriber_checkoutpoint_result_callback(const gp2_interfaces::msg::CheckpointResult::SharedPtr msg);
+
+        sensor_msgs::msg::LaserScan::SharedPtr last_scan_; // points to the last scan befor new frame
+        uint32_t current_checkpoint_id_{0}; // How many goals we've published so far and that is current checkpoint ID
+        double door_tolerance_m_{0.4};   // default parameter for tolerance m.
+        double max_speed{0.0};   // Add max speed to data
+    };      
+ 
+} 
