@@ -18,8 +18,8 @@ class PatrolLogNode : public rclcpp::Node {
      */
     public:
         PatrolLogNode() 
-        : rclcpp::Node("patrol_log_node"), 
-          timer_{create_wall_timer(std::chrono::milliseconds(2000), std::bind(&PatrolLogNode::log, this))},
+        : rclcpp::Node{"patrol_log_node"}, 
+          timer_{create_wall_timer(std::chrono::milliseconds{2000}, std::bind(&PatrolLogNode::log, this))},
           report_subscriber_{create_subscription<gp2_interfaces::msg::InspectionReport>("inspection_report", 10, std::bind(&PatrolLogNode::update_counts, this, std::placeholders::_1))}
         {}
 

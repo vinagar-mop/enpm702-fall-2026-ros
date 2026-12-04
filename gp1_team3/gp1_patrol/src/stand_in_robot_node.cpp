@@ -13,6 +13,11 @@ namespace gp1_patrol {
 
 
 void StandInRobotNode::publish_odometry() {
+    double delta_t{(now()-last_vel_time_).seconds()};
+    x_ += linear_vel_ * std::cos(heading_) * delta_t;
+    y_ += linear_vel_ * std::sin(heading_) * delta_t;
+    heading_ = wrap_angle(heading_+angular_vel_*delta_t);
+    last_vel_time_ = now();
     nav_msgs::msg::Odometry msg{};
     msg.header.stamp = now();
     msg.pose.pose.position.x = x_;
@@ -45,17 +50,9 @@ void StandInRobotNode::publish_scan() {
     scan_publisher_->publish(msg);
 }
 
-void StandInRobotNode::update_position(const geometry_msgs::msg::Twist &msg) {
-    double delta_t{(now()-last_vel_time_).seconds()};
-    /// Messages expected at 20 Hz, some variance should be accounted for but robot should
-    /// not teleport after long delay or when messages start.
-    if (delta_t > 0.1) {
-        delta_t = 0.05;
-    }
-    x_ += msg.linear.x * std::cos(heading_) * delta_t;
-    y_ += msg.linear.x * std::sin(heading_) * delta_t;
-    heading_ = wrap_angle(heading_+msg.angular.z*delta_t);
-    last_vel_time_ = now();
+void StandInRobotNode::update_velocity(const geometry_msgs::msg::Twist &msg) {
+    linear_vel_ = msg.linear.x;
+    angular_vel_ = msg.angular.z;
 }
 
 } // namespace gp1_patrol
