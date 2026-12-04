@@ -24,12 +24,13 @@ void PatrolLogNode::update_counts(const gp2_interfaces::msg::InspectionReport &m
         door_closed_count_++;
     }
 }
+void PatrolLogNode::generate_log() {
+    work_timer_->reset();
+}
+
 void PatrolLogNode::log() {
-
-    // Simulate the slow logging for R5 (1.5 seconds)
-    std::this_thread::sleep_for(std::chrono::milliseconds{1500});
-
     RCLCPP_INFO_STREAM(get_logger(), "patrol log: clear " << clear_count_ << ", blocked " << blocked_count_ << ", door open " << door_open_count_ << ", door closed " << door_closed_count_);
+    work_timer_->cancel();
 }
 
 } // namespace gp2_patrol
