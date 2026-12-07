@@ -136,7 +136,7 @@ void ControllerNode::control_callback(){
         const double final_heading_error{angle_difference(goal_heading_, current_yaw_)};
 
         if (std::abs(final_heading_error) <= yaw_tolerance_rad_) {
-            finish_goal(gp2_interfaces::msg::CheckpointResult::GOAL_REACHED);
+            finish_goal(gp2_interfaces::msg::CheckpointResult::OUTCOME_REACHED);
             return;
         }
 
