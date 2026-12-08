@@ -15,8 +15,8 @@ controller_node:
     distance_tolerance_m : 0.04
     yaw_tolerance_rad    : 0.025
     stop_range_m         : 0.35
-    goal_timeout_s       : 90
-    cone_half_angle_deg  : 10
+    goal_timeout_s       : 90.0
+    cone_half_angle_deg  : 10.0
     straight_ahead_index : 0
 mission_node:
   ros__parameters:
