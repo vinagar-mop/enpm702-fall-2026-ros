@@ -27,12 +27,28 @@ void ControllerNode::odometry_callback(const nav_msgs::msg::Odometry &msg){
     has_odometry_ = true;
 }
 
-void ControllerNode::publish_command(double linear_speed, double angular_speed){
-    geometry_msgs::msg::Twist cmd{};
-    cmd.linear.x = linear_speed;
-    cmd.angular.z = angular_speed;
-    command_publisher_->publish(cmd);
+void ControllerNode::publish_command(double linear, double angular) {
+
+    if (use_stamped_cmd_vel_) {
+        geometry_msgs::msg::TwistStamped cmd{};
+
+        cmd.header.stamp = now();
+        cmd.header.frame_id = "base_link";
+        cmd.twist.linear.x = linear;
+        cmd.twist.angular.z = angular;
+
+        stamped_command_publisher_->publish(cmd);
+
+    } else {
+        geometry_msgs::msg::Twist cmd{};
+
+        cmd.linear.x = linear;
+        cmd.angular.z = angular;
+
+        command_publisher_->publish(cmd);
+    }
 }
+
 
 void ControllerNode::publish_result(uint8_t outcome) {
     gp2_interfaces::msg::CheckpointResult result{};
