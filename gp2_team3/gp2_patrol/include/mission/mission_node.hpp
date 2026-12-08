@@ -10,6 +10,8 @@
  */
 #pragma once
 
+#include <vector>
+
 #include <rclcpp/rclcpp.hpp>
 
 #include <sensor_msgs/msg/laser_scan.hpp>
@@ -46,8 +48,20 @@ class MissionNode : public rclcpp::Node {
             publisher_checkpoint_goal_{this->create_publisher<gp2_interfaces::msg::CheckpointGoal>("checkpoint_goal",10)},
             publisher_cancel_{this->create_publisher<std_msgs::msg::Empty>("cancel_goal",10)}
             {            
-                this->declare_parameter<double>("max_speed", 0.5);  
-                max_speed_ = this->get_parameter("max_speed").as_double();
+                this->declare_parameter<double>("door_tolerance_m", 0.4);
+                door_tolerance_m_ = this->get_parameter("door_tolerance_m").as_double();
+
+                this->declare_parameter<double>("blocked_range_m", 1.0);
+                blocked_range_m_ = this->get_parameter("blocked_range_m").as_double();
+
+                this->declare_parameter<std::vector<int64_t>>("checkpoint_ids", std::vector<int64_t>{});
+                checkpoint_ids_ = this->get_parameter("checkpoint_ids").as_integer_array();
+                
+                this->declare_parameter<std::vector<int64_t>>("kind", std::vector<int64_t>{});
+                kind_ = this->get_parameter("kind").as_integer_array();
+
+                this->declare_parameter<std::vector<double>>("doorway_distance_m", std::vector<double>{});
+                doorway_distance_m_ = this->get_parameter("doorway_distance_m").as_double_array();
             }
 
     private:
@@ -63,10 +77,16 @@ class MissionNode : public rclcpp::Node {
         void subscriber_patrol_status_callback(const gp2_interfaces::msg::PatrolStatus::SharedPtr msg);
         void subscriber_checkoutpoint_result_callback(const gp2_interfaces::msg::CheckpointResult::SharedPtr msg);
 
+        void send_current_goal();
+
         sensor_msgs::msg::LaserScan::SharedPtr last_scan_; // points to the last scan befor new frame
         uint32_t current_checkpoint_id_{0}; // How many goals we've published so far and that is current checkpoint ID
+        std::vector<int64_t> checkpoint_ids_{0};       // default parameters for the checkpoint ID
+        std::vector<int64_t> kind_{0};                  //  kind parameter for kind
+        std::vector<double> doorway_distance_m_{0.0};  // doorway_distance data.
         double door_tolerance_m_{0.4};   // default parameter for tolerance m.
-        double max_speed{0.0};   // Add max speed to data
+        float blocked_range_m_{1.0};   // default value to the range block
+        bool paused_{true};             // the patrol starts paused (spec)
     };      
  
 } 
