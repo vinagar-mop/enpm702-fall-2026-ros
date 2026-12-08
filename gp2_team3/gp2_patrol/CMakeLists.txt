@@ -47,13 +47,11 @@ ament_target_dependencies(controller_exe rclcpp geometry_msgs nav_msgs
 # ament_target_dependencies(mission_exe rclcpp geometry_msgs sensor_msgs std_msgs
 #   tf2_ros tf2_geometry_msgs ros_gz_interfaces gp2_interfaces)
 
-# TODO (R7): needs checkpoint_frames_main.cpp and checkpoint_frames_node.cpp.
-# add_executable(checkpoint_frames_exe src/checkpoint_frames_main.cpp
-#   src/checkpoint_frames_node.cpp)
-# ament_target_dependencies(checkpoint_frames_exe rclcpp geometry_msgs tf2_ros)
+add_executable(checkpoint_frames_exe src/checkpoint_frames_main.cpp
+  src/checkpoint_frames_node.cpp)
+ament_target_dependencies(checkpoint_frames_exe rclcpp geometry_msgs tf2_ros)
 
-# TODO DELETE when above lines are uncommented
-install(TARGETS patrol_status_exe operator_exe controller_exe
+install(TARGETS patrol_status_exe operator_exe controller_exe checkpoint_frames_exe
   DESTINATION lib/${PROJECT_NAME})
 
 # R2: your YAML files go in config/. R9: your launch file goes in launch/.
