@@ -17,7 +17,7 @@ controller_node:
     stop_range_m         : 0.35
     goal_timeout_s       : 90.0
     cone_half_angle_deg  : 10.0
-    straight_ahead_index : 1
+    straight_ahead_index : 0
 mission_node:
   ros__parameters:
     door_tolerance_m     : 0.4
