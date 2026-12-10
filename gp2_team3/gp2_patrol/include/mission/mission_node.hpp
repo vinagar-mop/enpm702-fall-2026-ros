@@ -15,6 +15,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <sensor_msgs/msg/laser_scan.hpp>
+#include <ros_gz_interfaces/msg/logical_camera_image.hpp>
 #include <gp2_interfaces/msg/checkpoint_goal.hpp>
 #include <gp2_interfaces/msg/checkpoint_result.hpp>
 #include <gp2_interfaces/msg/patrol_status.hpp>
@@ -44,6 +45,8 @@ class MissionNode : public rclcpp::Node {
             subscriber_scan_{this->create_subscription<sensor_msgs::msg::LaserScan>("scan", 10, std::bind(&MissionNode::subscriber_scan_callback, this, std::placeholders::_1))},
             subscriber_patrol_status_{this->create_subscription<gp2_interfaces::msg::PatrolStatus>("patrol_status", 10, std::bind(&MissionNode::subscriber_patrol_status_callback, this, std::placeholders::_1))},
             subscriber_checkoutpoint_result_{this->create_subscription<gp2_interfaces::msg::CheckpointResult>("checkpoint_result", 10, std::bind(&MissionNode::subscriber_checkoutpoint_result_callback, this, std::placeholders::_1))},
+            subscriber_logical_camera_image_{this->create_subscription<ros_gz_interfaces::msg::LogicalCameraImage>("logical_camera", 10, std::bind(&MissionNode::subscriber_logical_camera_image_callback, this, std::placeholders::_1))},
+
             publisher_inspect_{this->create_publisher<gp2_interfaces::msg::InspectionReport>("inspection_report", 10)},
             publisher_checkpoint_goal_{this->create_publisher<gp2_interfaces::msg::CheckpointGoal>("checkpoint_goal",10)},
             publisher_cancel_{this->create_publisher<std_msgs::msg::Empty>("cancel_goal",10)}
@@ -68,7 +71,8 @@ class MissionNode : public rclcpp::Node {
         rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr subscriber_scan_;
         rclcpp::Subscription<gp2_interfaces::msg::PatrolStatus>::SharedPtr subscriber_patrol_status_;
         rclcpp::Subscription<gp2_interfaces::msg::CheckpointResult>::SharedPtr subscriber_checkoutpoint_result_;
-        
+        rclcpp::Subscription<ros_gz_interfaces::msg::LogicalCameraImage>::SharedPtr subscriber_logical_camera_image_;
+
         rclcpp::Publisher<gp2_interfaces::msg::InspectionReport>::SharedPtr publisher_inspect_;
         rclcpp::Publisher<gp2_interfaces::msg::CheckpointGoal>::SharedPtr publisher_checkpoint_goal_;
         rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_cancel_;
@@ -76,17 +80,22 @@ class MissionNode : public rclcpp::Node {
         void subscriber_scan_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg);
         void subscriber_patrol_status_callback(const gp2_interfaces::msg::PatrolStatus::SharedPtr msg);
         void subscriber_checkoutpoint_result_callback(const gp2_interfaces::msg::CheckpointResult::SharedPtr msg);
+        void subscriber_logical_camera_image_callback(const ros_gz_interfaces::msg::LogicalCameraImage::SharedPtr msg);
 
         void send_current_goal();
 
-        sensor_msgs::msg::LaserScan::SharedPtr last_scan_; // points to the last scan befor new frame
-        uint32_t current_checkpoint_id_{0}; // How many goals we've published so far and that is current checkpoint ID
-        std::vector<int64_t> checkpoint_ids_{0};       // default parameters for the checkpoint ID
-        std::vector<int64_t> kind_{0};                  //  kind parameter for kind
-        std::vector<double> doorway_distance_m_{0.0};  // doorway_distance data.
-        double door_tolerance_m_{0.4};   // default parameter for tolerance m.
-        float blocked_range_m_{1.0};   // default value to the range block
-        bool paused_{true};             // the patrol starts paused (spec)
+        sensor_msgs::msg::LaserScan::SharedPtr last_scan_;                  // points to the last scan befor new frame
+        ros_gz_interfaces::msg::LogicalCameraImage::SharedPtr last_image_; // points to the last image before a new frame
+
+        uint32_t current_checkpoint_id_{0};                // How many goals we've published so far and that is current checkpoint ID
+        std::vector<int64_t> checkpoint_ids_{0};           // default parameters for the checkpoint ID
+        std::vector<int64_t> kind_{0};                     //  kind parameter for kind
+        std::vector<double> doorway_distance_m_{0.0};      // doorway_distance data.
+        double door_tolerance_m_{0.4};                      // default parameter for tolerance m.
+        float blocked_range_m_{1.0};                       // default value to the range block
+        bool paused_{true};                                // the patrol starts paused (spec)
+
+
     };      
  
 } 

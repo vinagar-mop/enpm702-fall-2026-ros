@@ -19,6 +19,11 @@ void gp2_patrol::MissionNode::subscriber_scan_callback(const sensor_msgs::msg::L
     this->last_scan_ = msg;
 }
 
+void gp2_patrol::MissionNode::subscriber_logical_camera_image_callback(const ros_gz_interfaces::msg::LogicalCameraImage::SharedPtr msg)
+{
+    this->last_image_ = msg;
+}
+
 void gp2_patrol::MissionNode::subscriber_patrol_status_callback(const gp2_interfaces::msg::PatrolStatus::SharedPtr msg)
 {
     if (msg->paused) {
@@ -27,7 +32,7 @@ void gp2_patrol::MissionNode::subscriber_patrol_status_callback(const gp2_interf
         }
         paused_ = true;
         publisher_cancel_->publish(std_msgs::msg::Empty{});
-        RCLCPP_INFO_STREAM(get_logger(), "paused, canclled goal "  << current_checkpoint_id_);
+        RCLCPP_INFO_STREAM(get_logger(), "paused, cancelled goal "  << current_checkpoint_id_);
     } 
     else {
         if (!paused_) {
