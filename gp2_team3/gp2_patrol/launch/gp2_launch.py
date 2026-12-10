@@ -35,7 +35,7 @@ def  generate_launch_description():
 
     with_world = DeclareLaunchArgument(
         "world",
-        default_value=["patrol"],
+        default_value="patrol",
         description="Start with a world model"
     )    
 
@@ -55,11 +55,13 @@ def  generate_launch_description():
     patrol_status = Node(
         package="gp2_patrol",
         executable="patrol_status_exe",    
+        parameters=[gp2]
     ) 
 
     checkpoint_frames = Node(
         package="gp2_patrol",
-        executable="checkpoint_frames_exe",    
+        executable="checkpoint_frames_exe",
+        parameters=[gp2]
     ) 
 
     mission = Node(
