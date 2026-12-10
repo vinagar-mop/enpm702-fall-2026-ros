@@ -1,7 +1,7 @@
 /**
  * @file controller_main.cpp
  * @author Andrew Schug (aschug@umd.edu)
- * @brief 
+ * @brief Initializes and runs the checkpoint navigation controller node
  * @version 0.1
  * @date 2026-12-04
  * 

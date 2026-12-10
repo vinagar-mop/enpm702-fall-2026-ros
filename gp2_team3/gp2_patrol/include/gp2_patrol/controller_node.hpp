@@ -2,7 +2,7 @@
  * @file controller_node.hpp
  * @author Andrew Schug (aschug@umd.edu)
  * @brief Declarations for all the subscribers, publishers, timers, and parameters for
- * the controller node.
+ * the navigation controller node. 
  * @version 0.1
  * @date 2026-12-04
  * 
@@ -37,6 +37,14 @@ namespace gp2_patrol {
  */
 class ControllerNode : public rclcpp::Node {
 public:
+
+    /**
+     * @brief Constructs the controller node and intializes the ROS interfaces. Creates subscriptions, publishers,
+     * and timers. Declares and gets checkpoint, controller, obstacle detection, and timeout parameters.
+     * The velocity type is selected based on the use_stamped_cmd_vel parameter to use stamped twist or just twist 
+     * whether using ROSbot or stand-in robot.
+     * 
+     */
     ControllerNode()
         : rclcpp::Node{"controller_node"},
           goal_subscription_{create_subscription<gp2_interfaces::msg::CheckpointGoal>(
@@ -84,7 +92,7 @@ public:
         checkpoint_y_ = get_parameter("y").as_double_array();
         checkpoint_heading_ = get_parameter("heading").as_double_array();
 
-        // Controller parameters
+        // Proportional controller parameters
         declare_parameter("kp_linear", 0.8);
         declare_parameter("kp_angular", 1.5);
         declare_parameter("max_linear_mps", 0.5);
@@ -104,14 +112,15 @@ public:
         // Obstacle detection and timeout parameters
         declare_parameter("stop_range_m", 0.35);
         declare_parameter("cone_half_angle_deg", 10.0);
-        declare_parameter("forward_angle_rad", 0.0);
+        declare_parameter("straight_ahead_index", 1);
         declare_parameter("goal_timeout_s", 90.0);
 
         stop_range_m_ = get_parameter("stop_range_m").as_double();
         cone_half_angle_deg_ = get_parameter("cone_half_angle_deg").as_double();
-        forward_angle_rad_ = get_parameter("forward_angle_rad").as_double();
+        straight_ahead_index_ = get_parameter("straight_ahead_index").as_int();
         goal_timeout_s_ = get_parameter("goal_timeout_s").as_double();
 
+        // Selecting the velocity command based on the robot being used
         if (use_stamped_cmd_vel_) {
             stamped_command_publisher_ = create_publisher<geometry_msgs::msg::TwistStamped>("cmd_vel", 10);
         } else {
@@ -120,20 +129,82 @@ public:
     }
 
 private:
-    // Subscriber callbacks
+
+    /**
+     * @brief Receives a checkpoint goal and intializes navigation
+     * 
+     * @param msg The checkpoint goal
+     */
     void goal_callback(const gp2_interfaces::msg::CheckpointGoal &msg);
+
+    /**
+     * @brief Updates the robot current position and heading
+     * 
+     * @param msg Odometry message containing robot pose
+     */
     void odometry_callback(const nav_msgs::msg::Odometry &msg);
+
+    /**
+     * @brief Processes lidar measurements and checks for obstacles
+     * 
+     * @param msg LaserScan message containing ranges
+     */
     void scan_callback(const sensor_msgs::msg::LaserScan &msg);
+
+    /**
+     * @brief Cancels the current checkpoint goal
+     * 
+     * @param msg Empty cancellation request
+     */
     void cancel_callback(const std_msgs::msg::Empty &msg);
 
-    // Timer callbacks
+    /**
+     * @brief Executes the proportional navigation controller at 20Hz. 
+     * Calculates distance and heading errors to checkpoint, commands
+     * linear and angular velocities, does final alignment, and checks for completion,
+     * timeout, and obstacles.
+     * 
+     */
     void control_callback();
+
+    /**
+     * @brief Publishes navigation checkpoint info (remaining distance and heading error) at 2Hz
+     * 
+     */
     void feedback_callback();
 
-    // Helper methods
-    void publish_command(double linear_speed, double angular_speed);
+    
+    /**
+     * @brief Publishes linear and angular velocity commands
+     * Uses Twist for stand-in robot and TwistStamped for the ROSbot
+     * 
+     * @param linear Forward velocity in m/s
+     * @param angular Angular velocity about the z axis in rad/s
+     */
+    void publish_command(double linear, double angular);
+    
+    /**
+     * @brief Publishes the result of the current checkpoint goal
+     * 
+     * @param outcome CheckpointResult outcome saying success, obstacle, cancellation, or timeout
+     */
     void publish_result(uint8_t outcome);
+
+    /**
+     * @brief Publishes a zero velocity command and the checkpoint result, then it clears
+     * the current goal and the timer.
+     * 
+     * @param outcome CheckpointResult constant
+     */
     void finish_goal(uint8_t outcome);
+
+    /**
+     * @brief Calculates the average lidar range in the forward cone.
+     * Selects the valid meausrements within the cone, returns infinity when nothing is available
+     * 
+     * @param scan LaserScan message containing lidar measurements
+     * @return Avergae forward range in meters
+     */
     double front_range_average(const sensor_msgs::msg::LaserScan &scan) const;
 
     // Subscriptions
@@ -160,7 +231,7 @@ private:
     rclcpp::TimerBase::SharedPtr control_timer_;
     rclcpp::TimerBase::SharedPtr feedback_timer_;
 
-    // Pose
+    // Pose from odometry
     double current_x_{0.0};
     double current_y_{0.0};
     double current_yaw_{0.0};
@@ -193,7 +264,9 @@ private:
     // Obstacle detection and timeout
     double stop_range_m_{0.35};
     double cone_half_angle_deg_{10.0};
+    int64_t straight_ahead_index_{1};
     double forward_angle_rad_{0.0};
+    bool forward_angle_initialized_{false};
     double goal_timeout_s_{90.0};
     double latest_front_range_{0.0};
     bool has_valid_front_range_{false};
