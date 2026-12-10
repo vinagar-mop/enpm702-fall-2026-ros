@@ -21,11 +21,11 @@ class OperatorNode : public rclcpp::Node {
         OperatorNode()
             : rclcpp::Node{"operator_node"},
             publish_operation_(create_publisher<gp2_interfaces::msg::PatrolCommand>("patrol_command", 10)),
-            initial_resume_timer_{create_timer(std::chrono::seconds{2},
+            initial_resume_timer_{create_timer(std::chrono::seconds{30},
                                             std::bind(&OperatorNode::initial_resume_timer_callback_, this))},
-            pause_timer_{create_timer(std::chrono::seconds{12},
+            pause_timer_{create_timer(std::chrono::seconds{40},
                                             std::bind(&OperatorNode::pause_timer_callback_, this))},
-            resume_timer_{create_timer(std::chrono::seconds{16},
+            resume_timer_{create_timer(std::chrono::seconds{50},
                                             std::bind(&OperatorNode::resume_timer_callback_, this))} {}
     private:
         rclcpp::Publisher<gp2_interfaces::msg::PatrolCommand>::SharedPtr publish_operation_; // Publisher to patrol_command topic
