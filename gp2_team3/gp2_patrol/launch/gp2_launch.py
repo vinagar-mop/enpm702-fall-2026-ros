@@ -35,7 +35,7 @@ def  generate_launch_description():
 
     with_world = DeclareLaunchArgument(
         "world",
-        default_value=["world"]
+        default_value=["patrol"],
         description="Start with a world model"
     )    
 
