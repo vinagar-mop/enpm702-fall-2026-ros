@@ -119,7 +119,7 @@ void gp2_patrol::MissionNode::subscriber_checkoutpoint_result_callback(const gp2
                         d_object.name = model.name;
                         d_object.position = pose_in_odom.pose.position; 
                         report.objects.push_back(d_object);
-                        RCLCPP_INFO_STREAM(get_logger(), " " << model.name << " at (" << pose_in_odom.pose.position.x << ", " << pose_in_odom.pose.position.y << ", " << pose_in_odom.pose.position.z << ")");
+                        RCLCPP_INFO_STREAM(get_logger(), "checkpoint " << report.checkpoint_id << ": " << model.name << " at (" << pose_in_odom.pose.position.x << ", " << pose_in_odom.pose.position.y << ", " << pose_in_odom.pose.position.z << ")");
                     }
                     catch (const tf2::TransformException & ex) {
                         RCLCPP_WARN_STREAM(get_logger(), " wasn't able to set data" << ex.what());
