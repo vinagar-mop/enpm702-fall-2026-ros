@@ -100,7 +100,6 @@ class MissionNode : public rclcpp::Node {
         void send_current_goal();
         double average_of_the_cone_head(const sensor_msgs::msg::LaserScan &scan) const;
 
-    
         sensor_msgs::msg::LaserScan::SharedPtr last_scan_;                  // points to the last scan befor new frame
         ros_gz_interfaces::msg::LogicalCameraImage::SharedPtr last_image_; // points to the last image before a new frame
 
