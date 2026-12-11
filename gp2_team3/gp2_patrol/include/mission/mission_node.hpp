@@ -20,7 +20,13 @@
 #include <gp2_interfaces/msg/checkpoint_result.hpp>
 #include <gp2_interfaces/msg/patrol_status.hpp>
 #include <gp2_interfaces/msg/inspection_report.hpp>
+
 #include <std_msgs/msg/empty.hpp>
+
+#include "tf2/exceptions.hpp"
+#include "tf2_ros/transform_listener.hpp"
+#include "tf2_ros/buffer.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 
 
 /**
@@ -65,6 +71,10 @@ class MissionNode : public rclcpp::Node {
 
                 this->declare_parameter<std::vector<double>>("doorway_distance_m", std::vector<double>{});
                 doorway_distance_m_ = this->get_parameter("doorway_distance_m").as_double_array();
+
+               // setting up target frame buffers for cameras
+                tf_buffer_  = std::make_unique<tf2_ros::Buffer>(this->get_clock());
+                tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
             }
 
     private:
@@ -89,12 +99,16 @@ class MissionNode : public rclcpp::Node {
 
         uint32_t current_checkpoint_id_{0};                // How many goals we've published so far and that is current checkpoint ID
         std::vector<int64_t> checkpoint_ids_{0};           // default parameters for the checkpoint ID
-        std::vector<int64_t> kind_{0};                     //  kind parameter for kind
+        std::vector<int64_t> kind_{0};                     // kind parameter for kind
         std::vector<double> doorway_distance_m_{0.0};      // doorway_distance data.
-        double door_tolerance_m_{0.4};                      // default parameter for tolerance m.
+        double door_tolerance_m_{0.4};                     // default parameter for tolerance m.
         float blocked_range_m_{1.0};                       // default value to the range block
         bool paused_{true};                                // the patrol starts paused (spec)
 
+        std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
+        std::shared_ptr<tf2_ros::TransformListener> tf_listener_{nullptr};
+
+        double freshness_limit_s_{1.30}; // refresh limit for the time period
 
     };      
  

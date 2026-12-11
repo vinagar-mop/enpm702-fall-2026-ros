@@ -2,6 +2,8 @@
 
 #include <string>
 #include <cmath>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
+#include <gp2_interfaces/msg/detected_object.hpp>
 
 
 void gp2_patrol::MissionNode::send_current_goal()
@@ -79,6 +81,50 @@ void gp2_patrol::MissionNode::subscriber_checkoutpoint_result_callback(const gp2
     bool is_door{kind_[index] == 1};                   
     std::string logged_kind{is_door ? "door" : "room"};
     std::string logged_result{};
+
+    geometry_msgs::msg::PoseStamped current_stamp;
+
+    // assessing the last image.
+    if (this->last_image_ == nullptr) {
+        RCLCPP_WARN_STREAM(get_logger(), "The last image doesn't exist.");
+    }
+    else {
+        // checking weather the image is fresh enough
+        if ((now() - rclcpp::Time(last_image_ ->header.stamp)).seconds() <= freshness_limit_s_) {
+            for(const auto & model : this->last_image_->model) {
+                if (model.name.rfind("wall",0) == 0 ||
+                    model.name.rfind("checkpoint_pad_",0) == 0 ||
+                    model.name.rfind("door_",0) == 0 ||
+                    model.name.rfind("floor",0) == 0 ||
+                    model.name.rfind("patrol_cam",0) == 0  ||
+                    model.name.rfind("logical_camera_rig", 0 ) == 0 ||
+                    model.name.rfind("rosbot", 0) == 0 ) 
+                {
+                    continue;
+                }
+                else {
+                    current_stamp.header.frame_id = this->last_image_->header.frame_id;
+                    current_stamp.header.stamp = this->last_image_->header.stamp;
+                    current_stamp.pose = model.pose;
+
+                    try {
+                        // Convert postion in the buffer
+                        auto pose_in_odom = tf_buffer_->transform(current_stamp, "odom");
+
+                        // We want to add this to our Detect object report
+                        gp2_interfaces::msg::DetectedObject d_object; 
+                        d_object.name = model.name;
+                        d_object.position = pose_in_odom.pose.position; 
+                        report.objects.push_back(d_object);
+                        RCLCPP_INFO_STREAM(get_logger(), " Name detected " << model.name);
+                    }
+                    catch (const tf2::TransformException & ex) {
+                        RCLCPP_WARN_STREAM(get_logger(), " wasn't able to set data" << ex.what());
+                    }
+                }
+            }
+        }
+    }
 
     // ---------- decide ----------
     if (msg->outcome == gp2_interfaces::msg::CheckpointResult::OUTCOME_REACHED) {
