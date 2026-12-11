@@ -1,7 +1,8 @@
 /**
  * @file controller_node.cpp
  * @author Andrew Schug (aschug@umd.edu)
- * @brief 
+ * @brief Implements the proportional controller for checkpoint navigation, velocity commands,
+ * feedback publishing, and lidar detection of obstacles.
  * @version 0.1
  * @date 2026-12-04
  * 
@@ -29,6 +30,7 @@ void ControllerNode::odometry_callback(const nav_msgs::msg::Odometry &msg){
 
 void ControllerNode::publish_command(double linear, double angular) {
 
+    // Use TwistStamped for the Gazebo ROSbot and Twist for the stand-in robot.
     if (use_stamped_cmd_vel_) {
         geometry_msgs::msg::TwistStamped cmd{};
 
@@ -67,8 +69,11 @@ void ControllerNode::finish_goal(uint8_t outcome) {
     if (!goal_active_) {
         return;
     }
+    // Stop the robot and publish the outcome of the checkpoint.
     publish_command(0.0, 0.0);
     publish_result(outcome);
+
+    // Reset the navigation state
     goal_active_ = false;
     goal_timer_started_ = false;
 }
@@ -126,11 +131,13 @@ void ControllerNode::control_callback(){
         return;
     }
 
+    // Stop naviagtion if an obstacle is deteced within stopping distance
     if (has_valid_front_range_ && latest_front_range_ < stop_range_m_) {
         finish_goal(gp2_interfaces::msg::CheckpointResult::OUTCOME_OBSTACLE);
         return;
     }
 
+    // Start goal timer once navigation begins with odometry
     if (!goal_timer_started_) {
         goal_start_time_ = now();
         goal_timer_started_ = true;
@@ -162,7 +169,10 @@ void ControllerNode::control_callback(){
         return;
     }
 
+    // Proportional control, limits max turning speed
     const double angular_velocity{std::clamp(kp_angular_ * heading_error, -max_angular_rps_, max_angular_rps_)};
+
+    // Proportional linear control, reduces forward speed when heading error is too large
     const double linear_velocity{std::min(kp_linear_ * distance, max_linear_mps_) * std::max(0.0, std::cos(heading_error))};
 
     publish_command(linear_velocity, angular_velocity);
@@ -218,6 +228,29 @@ double ControllerNode::front_range_average(const sensor_msgs::msg::LaserScan &sc
 }
 
 void ControllerNode::scan_callback(const sensor_msgs::msg::LaserScan &msg) {
+
+// Calculate the forward lidar angle from the configured index on the first scan.
+    if (!forward_angle_initialized_) {
+
+        // Verify that the configured index is within the scan array.
+        if (straight_ahead_index_ < 0 ||
+            static_cast<std::size_t>(straight_ahead_index_) >= msg.ranges.size()) {
+
+            RCLCPP_ERROR(get_logger(), "Invalid straight_ahead_index");
+            return;
+        }
+
+        forward_angle_rad_ =
+            msg.angle_min +
+            static_cast<double>(straight_ahead_index_) * msg.angle_increment;
+
+        forward_angle_initialized_ = true;
+
+        RCLCPP_INFO(
+            get_logger(),
+            "Forward lidar angle initialized to %.3f rad",
+            forward_angle_rad_);
+    }
 
     const double average_range{front_range_average(msg)};
 

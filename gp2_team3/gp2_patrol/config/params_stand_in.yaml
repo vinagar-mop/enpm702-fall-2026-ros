@@ -5,7 +5,7 @@
     x                  : [2.0, 2.0, 0.0, 0.0]
     y                  : [0.0, 2.0, 2.0, 4.0]
     heading            : [0.0, 1.5708, 3.1416, 1.5708]
-    doorway_distance_m : [0.0, 0.0, 1.55, 1.55]
+    doorway_distance_m : [0.0, 0.0, 0.6, 0.6]
 controller_node:
   ros__parameters:
     kp_linear            : 0.8
@@ -17,7 +17,8 @@ controller_node:
     stop_range_m         : 0.35
     goal_timeout_s       : 90.0
     cone_half_angle_deg  : 10.0
-    straight_ahead_index : 0
+    straight_ahead_index : 1
+    use_stamped_cmd_vel  : false
 mission_node:
   ros__parameters:
     door_tolerance_m     : 0.4
