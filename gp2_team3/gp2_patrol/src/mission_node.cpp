@@ -2,6 +2,9 @@
 
 #include <string>
 #include <cmath>
+#include <numbers>   
+#include <limits>   
+
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <gp2_interfaces/msg/detected_object.hpp>
 
@@ -132,7 +135,7 @@ void gp2_patrol::MissionNode::subscriber_checkoutpoint_result_callback(const gp2
             RCLCPP_WARN_STREAM(get_logger(), "no scan yet");
             return;
         }
-        float range{last_scan_->ranges[0]};                 
+        double range{average_of_the_cone_head(*last_scan_)};      
         report.range_m = range;
 
         if (is_door) {
@@ -177,4 +180,35 @@ void gp2_patrol::MissionNode::subscriber_checkoutpoint_result_callback(const gp2
         send_current_goal();
     }
 
+}
+
+
+// Took this from andrew code
+double gp2_patrol::MissionNode::average_of_the_cone_head(const sensor_msgs::msg::LaserScan &scan) const {
+
+    const double half_angle{cone_half_angle_deg_ * std::numbers::pi / 180.0};
+    double range_sum{0.0};
+    std::size_t valid_count{0};
+    const double forward_angle_rad{scan.angle_min + static_cast<double>(straight_ahead_index_) * scan.angle_increment};
+
+    for (std::size_t i{0}; i < scan.ranges.size(); ++i) {
+        const double range_m{scan.ranges[i]};
+
+        if (!std::isfinite(range_m) || range_m < scan.range_min || range_m > scan.range_max) {
+            continue;
+        }
+        const double angle_rad{scan.angle_min + static_cast<double>(i) * scan.angle_increment};
+        const double diff{angle_rad - forward_angle_rad};                         
+        const double angle_error{std::atan2(std::sin(diff), std::cos(diff))};
+
+        if (std::abs(angle_error) > half_angle) {
+            continue;
+        }
+        range_sum += range_m;
+        ++valid_count;
+    }
+    if (valid_count == 0) {
+        return std::numeric_limits<double>::infinity();
+    }
+    return range_sum / static_cast<double>(valid_count);
 }
