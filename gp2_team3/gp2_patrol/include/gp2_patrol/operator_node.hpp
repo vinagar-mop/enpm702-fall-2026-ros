@@ -29,9 +29,9 @@ class OperatorNode : public rclcpp::Node {
                                             std::bind(&OperatorNode::resume_timer_callback_, this))} {}
     private:
         rclcpp::Publisher<gp2_interfaces::msg::PatrolCommand>::SharedPtr publish_operation_; // Publisher to patrol_command topic
-        rclcpp::TimerBase::SharedPtr initial_resume_timer_; // Timer to resume after two seconds
-        rclcpp::TimerBase::SharedPtr pause_timer_; // Timer to pause after 12 seconds
-        rclcpp::TimerBase::SharedPtr resume_timer_; // Timer to resume after 16 seconds
+        rclcpp::TimerBase::SharedPtr initial_resume_timer_; // Timer to resume after 30 seconds
+        rclcpp::TimerBase::SharedPtr pause_timer_; // Timer to pause after 40 seconds
+        rclcpp::TimerBase::SharedPtr resume_timer_; // Timer to resume after 50 seconds
         /**
          * @brief Sends a resume command, logs, and deletes timer
          * 
