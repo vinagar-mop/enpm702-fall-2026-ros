@@ -7,3 +7,5 @@ I wrote the seven interfaces, two parameter files, Patrol Status Node, Operator 
 
 
 ## Member C - Vinay Agarwal
+I wrote the mission notes. I also wrote the launch follow Python script and I also tested as much as I could have other people's code to make sure that they all worked together. I've reviewed of the some of the branches that people posted.
+
