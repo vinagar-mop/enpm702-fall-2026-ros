@@ -56,7 +56,56 @@ ros2 run gp2_patrol checkpoint_frames_exe
 ```
 
 ## Member B: Controller Node (Andrew Schug)
-Make sure to include gains
+
+The controller_node is repsonsible for navigating the robot to checkpoints using proportoinal control. It receives checkpoint goals, uses odometry to get the robot's position and orientation, and then publishes velocity commands to drive toward the desired checkpoint. The node also handles obstacle detection using the lidar sensor while also handling cancellation, timeouts, and feedback.
+
+The controller subscirbes to /checkpoint_goal and gets the corresponding checkpoint position and heading from the parameters yaml. The robot's pose comes from odometry/filtered. The control timer operates at 20 Hz. It calculates the distance and heading errors relative to the checkpoint and then uses those errors to calculate the linear and angular velocity commands. The linear and angular velocity commands are proportional to the remaining distance and heading error. Both velocities are also clamped by their maximum values of 0.5 m/s and 1 rad/s respectively. The linear velocity is also reduced while the heading error increases, preventing the robot from moving forward when it is not even close to facing the right direction.
+
+Once the robot reaches within the distance tolerance of the checkpoint of 4 cm, it stops moving and rotates to match the heading of the checkpoint within the tolerance of 0.025 radians. Once it aligns to the checkpoint heading, the controller publishes OUTCOME_REACHED through /checkpoint_result.
+
+Navigation feedback also gets published at 2 Hz through /checkpoint_feedback. That message includes the remaning distance and heading error. Additionally, the controller also rehects invalid checkpoint IDs and cancels an existing goal when a new one is received.
+
+Obstacle detection is ipmolements using measurements from /scan. It calculates the average of the all the valid lidar measurements within the forward detction cone with a half-angle of 10 degrees, meaning a width of 20 degrees. If the avergae forward distance falls below the stop_range_m of 0.35 m, the controller tells the robot to stop and OUTCOME_CANCELLED is published. 
+
+A goal timeout is implemented using the ROS 2 node clock, the timber begins once an active goal has odometry. If the elapsed time exceeds the goal_timeout_s, the robot stops and publishes OUTCOME_TIMED_OUT.
+
+The controller was adapted to support both the stand-in robot and the ROSbot. The stand-in robot needs Twist velocity commands and the ROSbot needs TwistStamped velocity commands. The use_stamped_cmd_vel parameter determines which message type is used.
+
+The controller uses the straight_ahead_index parameter to identify which lidar measurement corresponds to the robot's forward direction. When the first scan is received, the controller calculates the corresponding forward angle using the scan's minimum angle and angular increment, this angle is then used to select measurements within the forward detection cone.
+
+The controller can be tested independently by manually publishing checkpoint goals while Gazebo is running.
+
+Launch controller with gazebo parameters:
+```
+ros2 run gp2_patrol controller_exe --ros-args \
+  --params-file gp2_patrol/config/params_gazebo.yaml \
+  -p use_sim_time:=true \
+  -p use_stamped_cmd_vel:=true
+
+```
+
+Publish a goal:
+```
+ros2 topic pub --once /checkpoint_goal \
+  gp2_interfaces/msg/CheckpointGoal \
+  "{checkpoint_id: 1}"
+
+```
+
+Monitor navigation feedback and checkpoint results:
+```
+ros2 topic echo /checkpoint_feedback
+
+ros2 topic echo /checkpoint_result
+
+```
+
+Cancel an active goal:
+```
+ros2 topic pub --once /cancel_goal std_msgs/msg/Empty "{}"
+
+```
+
 
 ## Member C: Mission Node and Launch File (Vinay Agarwal)
 My section covers Mission node, camera objects, and launch files
@@ -80,6 +129,11 @@ For the launch files, I simply took the last project launch file as a template I
 
 
 ## AI Usage
+
+### Member B usage
+
+I used ChatGPT to fix and make the proportional controller more effective with stopping thresholds and the cosine based scaling factor to reduce linear velocity while the heading error is large. I also used to understand the forward cone lidar concepts and how to handle and average the valid range measurments. While troubleshooting the lidar obstacle detection ogic, I used ChatGPT to figure out the lidar's orientation and inrepreting the sensor measurements. Additionally, I used ChatGPT to fix the controller node constructor with initializing the subscribers, publishers, timers, and retriveing the declared parameters. Finally, I did also use it to differentiate between the stand-in and ROSbot with the use_stamped_cmd_vel logic.
+
 
 ### Member C usage
 The tools I used to get the code working were claude code integrated into VS code, and the assignment was for the GP2
