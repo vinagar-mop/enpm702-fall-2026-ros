@@ -1,8 +1,26 @@
 # GP2: Patrol and Inspect in Gazebo
 
-This folder is the starter for GP2. The assignment page (Read the Docs,
-Assignments, GP2) says what to build. This file says what is already here
-and where your team starts.
+## AI Usage
+
+### Member A Usage
+I did not use any AI tools in the preperation of this project.
+
+### Member B usage
+
+I used ChatGPT to fix and make the proportional controller more effective with stopping thresholds and the cosine based scaling factor to reduce linear velocity while the heading error is large. I also used to understand the forward cone lidar concepts and how to handle and average the valid range measurments. While troubleshooting the lidar obstacle detection ogic, I used ChatGPT to figure out the lidar's orientation and inrepreting the sensor measurements. Additionally, I used ChatGPT to fix the controller node constructor with initializing the subscribers, publishers, timers, and retriveing the declared parameters. Finally, I did also use it to differentiate between the stand-in and ROSbot with the use_stamped_cmd_vel logic.
+
+
+### Member C usage
+The tools I used to get the code working were claude code integrated into VS code, and the assignment was for the GP2
+
+The AI explain concept such as large arguments and no parameters. Yeah I'm select sections. What a TF2 buffer and listener is frames and then how a Launch configuration works.
+
+I also went over interpreted errors, compiler, linker, launch Yamel parcel errors
+Also reviewed my code pointing out bugs mostly as hints
+Gave me a large chunk of skeletons this to help me structure my code properly
+Give me line fixes for camera just as for TF buffer transforms how to push back data
+The AI system gave me edits such as adapt code for front_ range_average
+Help me run test and fix issues that came about and also I couldn't run gazebo so it helped me mimic gazebo
 
 ## Build
 
@@ -15,7 +33,12 @@ source install/setup.bash
 ```
 
 ## Run
-The system can be ran with
+The demo can be run with
+```bash
+bash src/gp2_team3/run_demo.sh
+```
+
+The system can be run with
 ```
 ros2 launch gp2_patrol gp2_launch.py
 ```
@@ -127,24 +150,23 @@ After that, we decide what is actually needed to be logged and reported, and tha
 
 For the launch files, I simply took the last project launch file as a template I sent. You broke it down into the main notes that I need to operate the code at one time once I did that then I was able to break down and figure out which conditions I needed for that code. Specifically, a lot of the nodes some of them needed to use conditions such as what is the we need to start the operator note or we wanna start the SIM or we wanted to have a custom world and that was based off of whether or not my VM needed to not run the gazebo because it will break the whole system so now actually I said it to false
 
+## Gazebo Parameters
+The following parameters were found to work in the Gazebo world:
 
-## AI Usage
+kp_linear            : 0.8
 
-### Member B usage
+kp_angular           : 1.5
 
-I used ChatGPT to fix and make the proportional controller more effective with stopping thresholds and the cosine based scaling factor to reduce linear velocity while the heading error is large. I also used to understand the forward cone lidar concepts and how to handle and average the valid range measurments. While troubleshooting the lidar obstacle detection ogic, I used ChatGPT to figure out the lidar's orientation and inrepreting the sensor measurements. Additionally, I used ChatGPT to fix the controller node constructor with initializing the subscribers, publishers, timers, and retriveing the declared parameters. Finally, I did also use it to differentiate between the stand-in and ROSbot with the use_stamped_cmd_vel logic.
+max_linear_mps       : 0.5
 
+max_angular_rps      : 1.0
 
-### Member C usage
-The tools I used to get the code working were claude code integrated into VS code, and the assignment was for the GP2
+distance_tolerance_m : 0.04
 
-The AI explain concept such as large arguments and no parameters. Yeah I'm select sections. What a TF2 buffer and listener is frames and then how a Launch configuration works.
+yaw_tolerance_rad    : 0.025
 
-I also went over interpreted errors, compiler, linker, launch Yamel parcel errors
-Also reviewed my code pointing out bugs mostly as hints
-Gave me a large chunk of skeletons this to help me structure my code properly
-Give me line fixes for camera just as for TF buffer transforms how to push back data
-The AI system gave me edits such as adapt code for front_ range_average
-Help me run test and fix issues that came about and also I couldn't run gazebo so it helped me mimic gazebo
+stop_range_m         : 0.35
 
+door_tolerance_m     : 0.4
 
+blocked_range_m      : 1.0
